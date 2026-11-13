@@ -1,16 +1,18 @@
-HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Costa Rica Live Clock</title>
+  <title>🇨🇷 Costa Rica Live Clock (UTC-6)</title>
+
+  <!-- WhatsApp / Social Link Preview Tags -->
+  <meta property="og:title" content="🇨🇷 Costa Rica Live Clock (UTC-6)" />
+  <meta property="og:description" content="Tap to view the live time in San José, Costa Rica & compare with your local time." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://flagcdn.com/w640/cr.png" />
+
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: linear-gradient(135deg, #0f172a, #1e293b);
@@ -42,16 +44,8 @@ HTML
       margin-bottom: 16px;
       letter-spacing: 0.5px;
     }
-    h1 {
-      font-size: 1.4rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .subtitle {
-      font-size: 0.9rem;
-      color: #94a3b8;
-      margin-bottom: 24px;
-    }
+    h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+    .subtitle { font-size: 0.9rem; color: #94a3b8; margin-bottom: 24px; }
     .clock {
       font-size: 3rem;
       font-weight: 800;
@@ -60,26 +54,10 @@ HTML
       color: #38bdf8;
       margin-bottom: 8px;
     }
-    .date {
-      font-size: 1rem;
-      color: #cbd5e1;
-      margin-bottom: 24px;
-    }
-    .divider {
-      height: 1px;
-      background: rgba(148, 163, 184, 0.2);
-      margin: 20px 0;
-    }
-    .local-box {
-      font-size: 0.85rem;
-      color: #94a3b8;
-    }
-    .local-time {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #e2e8f0;
-      margin-top: 4px;
-    }
+    .date { font-size: 1rem; color: #cbd5e1; margin-bottom: 24px; }
+    .divider { height: 1px; background: rgba(148, 163, 184, 0.2); margin: 20px 0; }
+    .local-box { font-size: 0.85rem; color: #94a3b8; }
+    .local-time { font-size: 1.1rem; font-weight: 600; color: #e2e8f0; margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -103,7 +81,6 @@ HTML
     function updateClocks() {
       const now = new Date();
 
-      // Costa Rica Time (UTC-6, no daylight saving)
       const crTimeFormatter = new Intl.DateTimeFormat("en-US", {
         timeZone: "America/Costa_Rica",
         hour: "2-digit",
@@ -120,7 +97,6 @@ HTML
         day: "numeric"
       });
 
-      // Viewer's Local Time
       const localFormatter = new Intl.DateTimeFormat("en-US", {
         hour: "2-digit",
         minute: "2-digit",
