@@ -1,63 +1,141 @@
-<!doctype html>
+HTML
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#092b27">
-  <title>Live Time in Costa Rica</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Costa Rica Live Clock</title>
   <style>
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
     body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
-      padding: 24px; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
-      color: #fff; background: radial-gradient(circle at top, #18594d, #092b27 65%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
-    main {
-      width: min(100%, 560px); text-align: center; padding: 42px 24px;
-      border: 1px solid rgba(255,255,255,.18); border-radius: 28px;
-      background: rgba(255,255,255,.08); box-shadow: 0 24px 70px rgba(0,0,0,.28);
-      backdrop-filter: blur(10px);
+    .card {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 20px;
+      padding: 32px 24px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
     }
-    .flag { font-size: 42px; margin-bottom: 12px; }
-    .eyebrow { margin: 0 0 8px; letter-spacing: .18em; text-transform: uppercase;
-      font-size: 12px; color: #a9d8cb; font-weight: 700; }
-    h1 { margin: 0; font-size: clamp(26px, 6vw, 38px); }
-    #clock { margin: 24px 0 8px; font-variant-numeric: tabular-nums;
-      font-size: clamp(54px, 14vw, 88px); line-height: 1; font-weight: 750; letter-spacing: -.055em; }
-    #date { font-size: clamp(16px, 4vw, 20px); color: #d5eee6; }
-    .zone { margin-top: 28px; color: #a9d8cb; font-size: 14px; }
-    .note { margin: 30px 0 0; color: #d5eee6; font-size: 13px; opacity: .85; }
+    .badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      letter-spacing: 0.5px;
+    }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-bottom: 24px;
+    }
+    .clock {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      color: #38bdf8;
+      margin-bottom: 8px;
+    }
+    .date {
+      font-size: 1rem;
+      color: #cbd5e1;
+      margin-bottom: 24px;
+    }
+    .divider {
+      height: 1px;
+      background: rgba(148, 163, 184, 0.2);
+      margin: 20px 0;
+    }
+    .local-box {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    .local-time {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
-  <main>
-    <div class="flag" aria-hidden="true">🇨🇷</div>
-    <p class="eyebrow">Live local time</p>
-    <h1>San José, Costa Rica</h1>
-    <div id="clock" aria-live="off">--:--:--</div>
-    <div id="date">Loading date…</div>
-    <div class="zone">Costa Rica Time · UTC−6</div>
-    <p class="note">This clock updates automatically when this page is open.</p>
-  </main>
+  <div class="card">
+    <div class="badge">LIVE • UTC-6 (CST)</div>
+    <h1>🇨🇷 San José, Costa Rica</h1>
+    <p class="subtitle">Current Event &amp; Local Time</p>
+
+    <div class="clock" id="cr-time">--:--:--</div>
+    <div class="date" id="cr-date">Loading date...</div>
+
+    <div class="divider"></div>
+
+    <div class="local-box">
+      Your Device Local Time:
+      <div class="local-time" id="local-time">--:--:--</div>
+    </div>
+  </div>
+
   <script>
-    const zone = "America/Costa_Rica";
-    const clock = document.getElementById("clock");
-    const date = document.getElementById("date");
-    const timeFormatter = new Intl.DateTimeFormat("en-GB", {
-      timeZone: zone, hour: "2-digit", minute: "2-digit", second: "2-digit",
-      hourCycle: "h23"
-    });
-    const dateFormatter = new Intl.DateTimeFormat("en-US", {
-      timeZone: zone, weekday: "long", year: "numeric", month: "long", day: "numeric"
-    });
-    function updateClock() {
+    function updateClocks() {
       const now = new Date();
-      clock.textContent = timeFormatter.format(now);
-      date.textContent = dateFormatter.format(now);
+
+      // Costa Rica Time (UTC-6, no daylight saving)
+      const crTimeFormatter = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Costa_Rica",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+
+      const crDateFormatter = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Costa_Rica",
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+
+      // Viewer's Local Time
+      const localFormatter = new Intl.DateTimeFormat("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+        timeZoneName: "short"
+      });
+
+      document.getElementById("cr-time").textContent = crTimeFormatter.format(now);
+      document.getElementById("cr-date").textContent = crDateFormatter.format(now);
+      document.getElementById("local-time").textContent = localFormatter.format(now);
     }
-    updateClock();
-    setInterval(updateClock, 1000);
+
+    updateClocks();
+    setInterval(updateClocks, 1000);
   </script>
 </body>
 </html>
