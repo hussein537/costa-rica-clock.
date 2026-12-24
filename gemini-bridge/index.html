@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Gemini</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.4rem; margin-bottom: .25rem; }
+  p.hint { color: #777; margin-top: 0; font-size: .9rem; }
+  textarea { width: 100%; min-height: 120px; box-sizing: border-box; padding: .6rem; font: inherit; }
+  button { margin-top: .5rem; padding: .5rem 1.1rem; font: inherit; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: progress; }
+  #result { margin-top: 1.25rem; white-space: pre-wrap; line-height: 1.5; border-top: 1px solid #8884; padding-top: 1rem; }
+  #result.error { color: #c0392b; }
+  #meta { color: #777; font-size: .85rem; margin-top: .5rem; }
+</style>
+</head>
+<body>
+  <h1>Ask Gemini</h1>
+  <p class="hint">Your question goes to the local bridge, which forwards it to Gemini. The API key never reaches the browser.</p>
+  <form id="ask">
+    <textarea id="question" placeholder="Type your question…" required></textarea>
+    <div><button id="send" type="submit">Send to Gemini</button></div>
+  </form>
+  <div id="result" aria-live="polite"></div>
+  <div id="meta"></div>
+
+<script>
+  const form = document.getElementById("ask");
+  const input = document.getElementById("question");
+  const button = document.getElementById("send");
+  const result = document.getElementById("result");
+  const meta = document.getElementById("meta");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question) return;
+    button.disabled = true;
+    result.className = "";
+    result.textContent = "Waiting for Gemini…";
+    meta.textContent = "";
+    try {
+      const res = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      result.textContent = data.answer;
+      meta.textContent = `Answered by ${data.model}`;
+    } catch (err) {
+      result.className = "error";
+      result.textContent = `Error: ${err.message}`;
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
